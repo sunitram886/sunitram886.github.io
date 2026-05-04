@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#8b0000">
+  <title>Kelompok Membaca Kitab Suci - Santo Hieronimus</title>
+
+  <!-- PWA (bisa di-install di Android) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Georgia', serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #f5e6d3, #e8d5b8);
+      color: #3c2f2f;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 15px;
+    }
+    .logo {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      margin: 20px auto;
+      border: 8px solid #8b0000;
+      transition: 0.4s;
+    }
+    h1 { 
+      color: #8b0000; 
+      font-size: 2.2rem; 
+      margin: 10px 0 5px 0; 
+    }
+    h2 { 
+      color: #5c3310; 
+      font-size: 1.4rem; 
+      margin: 0; 
+    }
+
+    .btn {
+      display: inline-block;
+      margin: 15px 8px;
+      padding: 16px 32px;
+      background: #8b0000;
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      cursor: pointer;
+      width: 85%;
+      max-width: 320px;
+      box-shadow: 0 4px 15px rgba(139, 0, 0, 0.3);
+    }
+    .btn:hover, .btn:active {
+      background: #b22222;
+      transform: scale(1.05);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.75);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 15px;
+    }
+    .modal-content {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+    textarea { height: 160px; }
+    .form-group { text-align: left; margin-bottom: 12px; }
+    .form-group label { font-weight: bold; margin-bottom: 5px; display: block; }
+
+    .footer {
+      margin-top: 40px;
+      padding: 15px;
+      font-size: 0.9rem;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="logo.png" alt="Logo Santo Hieronimus" class="logo" id="logo">
+
+    <h1>Kelompok Membaca Kitab Suci</h1>
+    <h2>SANTO HIERONIMUS</h2>
+
+    <p style="margin: 20px 0; font-style: italic; font-size: 1.15rem;">
+      "Ketidaktahuan akan Kitab Suci adalah ketidaktahuan akan Kristus"
+    </p>
+
+    <button class="btn" onclick="bukaJurnal()">📖 Mulai Bacaan Hari Ini</button>
+    <button class="btn" onclick="lihatRiwayat()">📚 Riwayat Bacaan</button>
+  </div>
+
+  <!-- Modal Jurnal -->
+  <div class="modal" id="jurnalModal">
+    <div class="modal-content">
+      <h2>✝️ Jurnal Bacaan Hari Ini</h2>
+      
+      <div class="form-group">
+        <label>Nama Peserta</label>
+        <input type="text" id="nama" placeholder="Nama lengkap Anda" required>
+      </div>
+
+      <div class="form-group">
+        <label>Tanggal</label>
+        <input type="date" id="tanggal" required>
+      </div>
+
+      <div class="form-group">
+        <label>Bacaan Alkitab</label>
+        <input type="text" id="bacaan" placeholder="Yohanes 3:16-21" required>
+      </div>
+
+      <div class="form-group">
+        <label>Refleksi / Renungan</label>
+        <textarea id="refleksi" placeholder="Apa yang Tuhan berbicara kepada Anda hari ini..." required></textarea>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <button class="btn" style="background:#666; width:48%" onclick="tutupJurnal()">Batal</button>
+        <button class="btn" style="width:48%" onclick="simpanJurnal()">Simpan Jurnal</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Santo Hieronimus • Pray for us
+  </div>
+
+  <script>
+    // PWA Install Prompt
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      deferredPrompt = e;
+    });
+
+    function bukaJurnal() {
+      document.getElementById('jurnalModal').style.display = 'flex';
+      document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+    }
+
+    function tutupJurnal() {
+      document.getElementById('jurnalModal').style.display = 'none';
+    }
+
+    function simpanJurnal() {
+      const nama = document.getElementById('nama').value.trim();
+      const tanggal = document.getElementById('tanggal').value;
+      const bacaan = document.getElementById('bacaan').value.trim();
+      const refleksi = document.getElementById('refleksi').value.trim();
+
+      if (!nama || !bacaan || !refleksi) {
+        alert("Mohon isi semua kolom!");
+        return;
+      }
+
+      let jurnal = JSON.parse(localStorage.getItem('jurnalBacaan')) || [];
+      jurnal.push({ nama, tanggal, bacaan, refleksi, waktu: new Date().toLocaleString() });
+      localStorage.setItem('jurnalBacaan', JSON.stringify(jurnal));
+
+      alert(`✅ Jurnal berhasil disimpan!\nTuhan memberkati perenungan Anda, ${nama}.`);
+      tutupJurnal();
+      
+      // Reset form
+      document.getElementById('nama').value = '';
+      document.getElementById('bacaan').value = '';
+      document.getElementById('refleksi').value = '';
+    }
+
+    function lihatRiwayat() {
+      const jurnal = JSON.parse(localStorage.getItem('jurnalBacaan')) || [];
+      if (jurnal.length === 0) {
+        alert("Belum ada jurnal yang tersimpan.");
+        return;
+      }
+
+      let teks = "📖 RIWAYAT JURNAL\n\n";
+      jurnal.reverse().forEach(item => {
+        teks += `📅 ${item.tanggal} - ${item.nama}\n`;
+        teks += `📖 ${item.bacaan}\n`;
+        teks += `💭 ${item.refleksi.substring(0, 120)}...\n\n`;
+      });
+
+      alert(teks);
+    }
+
+    // Hover / Touch effect untuk logo
+    const logo = document.getElementById('logo');
+    logo.addEventListener('touchstart', () => logo.style.transform = 'scale(1.1)');
+    logo.addEventListener('touchend', () => logo.style.transform = 'scale(1)');
+  </script>
+</body>
+</html>
